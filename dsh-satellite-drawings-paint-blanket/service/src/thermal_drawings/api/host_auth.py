@@ -110,7 +110,7 @@ def authorize_resource(repo, principal, method, path):
         require(len(parts)==3 and parts[1]==principal.session and parts[2]=='binding',403,'session_forbidden')
         return  # Binding payload membership checked by Repository.binding and host middleware.
     if parts==['projects']:
-        require(method=='POST',405)
+        require(method in ('GET','POST'),405)
         return
     require(len(parts)>=2,404)
     with repo.tx() as c:

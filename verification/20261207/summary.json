@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "date": "2026-12-07",
+  "source_repository": "https://github.com/lsylus/delivery-20261111",
+  "drawings_host_and_ui_tests": 56,
+  "thermal_ui_tests": 12,
+  "thermal_plugin_tests": 19,
+  "comsol_adapter_tests": 5,
+  "drawings_deployed_backend_tests": 55,
+  "typecheck_and_builds": "passed",
+  "source_and_deployed_artifact_comparison": "See release-manifest.json; paint and thermal browser assets match, blanket source includes the subsequent shared-history refactor. Installed artifacts are preserved unchanged.",
+  "packaging_from_parent_repository": "passed",
+  "runtime_data_included": false,
+  "scope": "Repository synchronization and build verification; prior native COMSOL and 19999 browser evidence retained on 5090. No new actual engineering solve during repository synchronization."
+}

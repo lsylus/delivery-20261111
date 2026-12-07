@@ -877,6 +877,19 @@
           "exclusiveMinimum": 0,
           "maximum": 10000,
           "default": 15
+        },
+        "excluded_features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^scope-[a-f0-9]{32}$"
+          },
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "coverage_reason": {
+          "type": "string",
+          "maxLength": 2000
         }
       },
       "required": [
@@ -3417,6 +3430,128 @@
         "limit_reached",
         "requirements_unmet",
         "count_basis"
+      ],
+      "additionalProperties": false
+    },
+    "CoverageScopeInput": {
+      "type": "object",
+      "properties": {
+        "target_instances": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "excluded_instances": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "target_instances",
+        "excluded_instances"
+      ],
+      "additionalProperties": false
+    },
+    "CoverageScopeReport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "revision_id": {
+          "type": "string"
+        },
+        "model_ref": {
+          "$ref": "common.schema.json#/$defs/ModelRef"
+        },
+        "target_instances": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "excluded_instances": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "candidate_id": {
+                "type": "string",
+                "pattern": "^scope-[a-f0-9]{32}$"
+              },
+              "instance_id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "box",
+                  "cylinder"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "bounds_mm": {
+                "type": "object"
+              },
+              "source_refs": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/EntityRef"
+                }
+              }
+            },
+            "required": [
+              "candidate_id",
+              "instance_id",
+              "kind",
+              "label",
+              "parameters",
+              "bounds_mm",
+              "source_refs"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 256
+        },
+        "guidance": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "revision_id",
+        "model_ref",
+        "target_instances",
+        "excluded_instances",
+        "features",
+        "guidance"
       ],
       "additionalProperties": false
     }

@@ -1,0 +1,30 @@
+[
+  {
+    "command": [
+      "node",
+      "--test",
+      "packages/host-bridge/tests/*.test.mjs",
+      "packages/workbench-common/tests/*.test.mjs"
+    ],
+    "exit": 0,
+    "output": "✔ precise GLB face mapping keeps occurrence, signature and model reference (2.341916ms)\n✔ reject stale or invalid model (0.556578ms)\n✔ reject stale or invalid hash (0.141603ms)\n✔ reject stale or invalid triangle (0.150414ms)\n✔ reject stale or invalid primitive (0.134764ms)\n✔ reject stale or invalid NaN (0.154345ms)\n✔ chat rejects changed session_id (0.428372ms)\n✔ chat rejects changed module (0.117294ms)\n✔ chat rejects changed project_id (0.166773ms)\n✔ chat rejects changed engineering_revision (0.255278ms)\n✔ chat rejects changed result_id (0.184854ms)\n✔ component-only and modified signature references cannot become face selections (1.776ms)\n✔ reject malformed coordinates and annotation (0.321385ms)\n✔ chat origin/source/type and replay checks prevent side effects (0.684681ms)\n✔ detach removes old frame listener and cannot write drafts (0.436181ms)\n✔ unsafe proxy paths and non-loopback endpoints rejected (0.541204ms)\n✔ missing formal identity fails closed (0.752458ms)\n✔ tool enum and commands retain module and revision; unavailable host is explicit (1.072971ms)\n✔ installation detection is exposed only to the blanket module (0.262425ms)\n✔ workspace and namespace identities remain separate (0.246091ms)\n✔ host module resolves from installAnchor and shares the existing instance (15.035802ms)\n✔ paint exposes workspace and right-sidebar entries (2.839257ms)\n✔ blanket exposes workspace and right-sidebar entries (0.290858ms)\n✔ DSH can discover named objects before a target is selected (3.727328ms)\n✔ candidate list contains exact native planes, supports pagination, and never picks by area (13.469395ms)\n✔ completed revision-bound assembly contact evidence is associated with its real candidate (2.148595ms)\n✔ selected candidate submits a version-bound preview with shared installation coordinates (3.415051ms)\n✔ installation choice rejects stale revision before submitting work (0.963731ms)\n✔ installation choice rejects another project before submitting work (0.691046ms)\n✔ installation choice rejects another session before submitting work (0.950039ms)\n✔ installation choice rejects another owner before submitting work (0.870495ms)\n✔ installation choice rejects changed source geometry before submitting work (1.586968ms)\n✔ installation choice rejects excluded target before submitting work (0.787012ms)\n✔ installation choice rejects invented candidate before submitting work (0.645776ms)\n✔ installation choice rejects missing reason before submitting work (0.411438ms)\n✔ installation choice rejects extra fields before submitting work (0.37254ms)\n✔ unknown and duplicate targets, invalid mapping and non-finite planes are rejected (0.816524ms)\n✔ installation tools are blanket-only and native author parameters contain no unsupported constraints (0.538864ms)\n✔ shared frame keeps rotations orthogonal and reverses only the package direction (0.244594ms)\n✔ only an explicitly marked, revision-validated blanket selection can request DSH execution (0.842964ms)\n✔ ordinary edits stay drafts; explicit requests use the host dispatcher once and receive its result (10.241535ms)\n✔ DSH submits read-only feature analysis and reads the exact current native catalog (1.076016ms)\n✔ DSH can select local exposed features within one STEP occurrence (1.016137ms)\n✔ local feature choice rejects missing analysis without submitting geometry (0.836964ms)\n✔ local feature choice rejects unfinished analysis without submitting geometry (0.601856ms)\n✔ local feature choice rejects stale analysis without submitting geometry (0.59558ms)\n✔ local feature choice rejects foreign feature without submitting geometry (0.563797ms)\n✔ local feature choice rejects foreign scope without submitting geometry (0.535117ms)\n✔ a single solid receives one stable component color (1.33294ms)\n✔ top-level components receive distinct colors (0.227584ms)\n✔ all physical descendants of one top-level component share a color (0.313535ms)\n✔ single-child wrappers do not create artificial color groups (0.17697ms)\n✔ separate roots retain independent component colors (0.208494ms)\n✔ paint provider reuses recommendations across engineering revisions of the same model (1.153647ms)\n✔ paint provider rejects recommendations from a different model (0.579679ms)\n✔ upload filenames are UTF-8 percent encoded before entering request headers (0.169753ms)\nℹ tests 56\nℹ suites 0\nℹ pass 56\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 183.417163\n"
+  },
+  {
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exit": 0,
+    "output": "\n> satellite-drawings-workspace@0.1.0 typecheck\n> tsc -p tsconfig.b07.json\n\n"
+  },
+  {
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exit": 0,
+    "output": "\n> satellite-drawings-workspace@0.1.0 build\n> npm run build --workspaces --if-present\n\n\n> @satellite-drawings/workbench-common@0.1.0 build\n> node ../../scripts/check_workspace.mjs workbench-common\n\n\n> @satellite-drawings/host-bridge@0.1.0 build\n> node ../../scripts/check_workspace.mjs host-bridge\n\n\n> @satellite-drawings/paint-plugin@0.2.0-dsh.1 build\n> node build.mjs\n\n\n> @satellite-drawings/paint-web@0.1.0 build\n> node ../../../scripts/build_workspaces.mjs paint\n\n\n> @satellite-drawings/blanket-plugin@0.5.0-dsh.1 build\n> node build.mjs\n\n\n> @satellite-drawings/blanket-web@0.1.0 build\n> node ../../../scripts/build_workspaces.mjs blanket\n\n"
+  }
+]

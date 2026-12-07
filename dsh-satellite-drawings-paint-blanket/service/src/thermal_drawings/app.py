@@ -108,9 +108,32 @@ def create_app(settings):
     @app.get('/api/v1/capabilities')
     def capabilities():
         return dict(implementation_stage='B13', auth_mode=settings.auth_mode, trusted_host='awaiting_platform_acceptance' if settings.auth_mode == 'dsh-account' else 'not_configured',
-                    formats=['STEP-single-file'], operations=['model.import', 'engineering.rebind', 'geometry.analyze', 'blanket.detect_installation', 'blanket.generate', 'blanket.edit_shape', 'blanket.unfold', 'blanket.edit_seams', 'blanket.edit_fixed_points', 'engineering.save', 'engineering.restore', 'paint.recommend', 'paint.generate', 'paint.generate_batch', 'paint.edit_regions', 'drawing.edit_annotation', 'history.undo', 'history.redo'] + (['drawing.export'] if settings.converter_config else []),
+                    formats=['STEP-single-file'], operations=['model.import', 'engineering.rebind', 'geometry.analyze', 'blanket.analyze_scope', 'blanket.detect_installation', 'blanket.generate', 'blanket.edit_shape', 'blanket.unfold', 'blanket.edit_seams', 'blanket.edit_fixed_points', 'engineering.save', 'engineering.restore', 'paint.recommend', 'paint.generate', 'paint.generate_batch', 'paint.edit_regions', 'drawing.edit_annotation', 'history.undo', 'history.redo'] + (['drawing.export'] if settings.converter_config else []),
                     unavailable=['ASM', 'PRT'] + ([] if settings.converter_config else ['DWG']),
                     concurrency=1, upload_limit_bytes=settings.upload_limit)
+
+    @app.get('/api/v1/projects')
+    def project_history(request: Request):
+        from .storage.project_history import project_list
+        return project_list(repo, request.state.principal)
+
+    @app.get('/api/v1/projects/{project}/plans')
+    def project_plans(project: str, request: Request):
+        from .storage.project_history import plans
+        return plans(repo, request.state.principal, project)
+
+    @app.post('/api/v1/projects/{project}/plans', status_code=201)
+    async def plan_create(project: str, request: Request):
+        from .storage.project_history import create_plan
+        value = await body(request, 'CreatePlan')
+        return create_plan(repo, request.state.principal, project,
+                           value['name'].strip(), value['expected_revision'])
+
+    @app.post('/api/v1/projects/{project}/plans/{plan}/activate')
+    async def plan_activate(project: str, plan: str, request: Request):
+        from .storage.project_history import activate_plan
+        value = await body(request, 'ActivatePlan')
+        return activate_plan(repo, request.state.principal, project, plan, value['expected_revision'])
 
     @app.post('/api/v1/projects', status_code=201)
     async def projects(request: Request):
@@ -251,11 +274,14 @@ def create_app(settings):
         value = await body(request, 'OperationEnvelope')
         principal = request.state.principal
         require(value['project_id'] == project and value['module'] == principal.module, 403)
-        require(value['operation'] in ('engineering.rebind', 'geometry.analyze', 'blanket.detect_installation', 'blanket.generate', 'blanket.edit_shape', 'blanket.unfold', 'blanket.edit_seams', 'blanket.edit_fixed_points', 'engineering.save', 'engineering.restore', 'paint.recommend', 'paint.generate', 'paint.generate_batch', 'paint.edit_regions', 'drawing.edit_annotation', 'drawing.export', 'history.undo', 'history.redo'), 503, 'capability_unavailable', 'Operation is not implemented')
+        require(value['operation'] in ('engineering.rebind', 'geometry.analyze', 'blanket.analyze_scope', 'blanket.detect_installation', 'blanket.generate', 'blanket.edit_shape', 'blanket.unfold', 'blanket.edit_seams', 'blanket.edit_fixed_points', 'engineering.save', 'engineering.restore', 'paint.recommend', 'paint.generate', 'paint.generate_batch', 'paint.edit_regions', 'drawing.edit_annotation', 'drawing.export', 'history.undo', 'history.redo'), 503, 'capability_unavailable', 'Operation is not implemented')
         if value['operation']=='engineering.rebind':
             validate('complex',value['parameters'],'RebindInput')
         elif value['operation']=='geometry.analyze':
             validate('complex',value['parameters'],'AnalysisInput')
+        elif value['operation']=='blanket.analyze_scope':
+            require(principal.module=='blanket',403)
+            validate('blanket',value['parameters'],'CoverageScopeInput')
         elif value['operation']=='blanket.detect_installation':
             require(principal.module=='blanket',403)
         elif value['operation'] in ('blanket.generate', 'blanket.edit_shape'):

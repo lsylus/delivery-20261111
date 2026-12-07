@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh.local/contracts/nx-worker-job.schema.json",
+  "title": "NX Thermal Worker JSON Job Submission",
+  "description": "POST /jobs 的 JSON 形式。生产路径通常使用 multipart，字段语义相同。",
+  "type": "object",
+  "required": ["snapshot", "geometry"],
+  "properties": {
+    "idempotencyKey": {"type": "string"},
+    "snapshot": {"$ref": "thermal-run-input.schema.json"},
+    "geometry": {
+      "type": "object",
+      "required": ["filename", "contentBase64"],
+      "properties": {
+        "filename": {"type": "string", "pattern": "\\.(step|STEP|stp|STP|zip|ZIP)$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "contentBase64": {"type": "string", "contentEncoding": "base64"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

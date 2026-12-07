@@ -101,6 +101,13 @@ def publish(repo, run_id, lease, output):
             validate('complex',analysis,'AnalysisResult')
             require(analysis['revision_id']==revision['id'] and analysis['model_ref']==revision['model_ref'])
             require(analysis['module']==run['module'] and analysis['source_ref']==payload['request']['parameters']['face_ref'])
+        elif run['module']=='blanket' and run['operation']=='blanket.analyze_scope':
+            report=json.loads((output/'coverage-scope.json').read_text())
+            validate('blanket',report,'CoverageScopeReport')
+            parameters=payload['request']['parameters']
+            require(report['revision_id']==revision['id'] and report['model_ref']==revision['model_ref'])
+            require(report['target_instances']==parameters['target_instances'] and report['excluded_instances']==parameters['excluded_instances'])
+            require(len({f['candidate_id'] for f in report['features']})==len(report['features']))
         elif run['module']=='blanket' and run['operation']=='blanket.detect_installation':
             detection=json.loads((output/'installation-detection.json').read_text())
             parameters=payload['request']['parameters'];candidates=detection.get('candidates')
@@ -233,6 +240,8 @@ def publish(repo, run_id, lease, output):
                 role='revision_rebinding'
             if f['path']=='complex-analysis.json':
                 role='complex_analysis'
+            if f['path']=='coverage-scope.json':
+                role='coverage_scope'
             if f['path']=='installation-detection.json':
                 role='installation_detection'
             if f['path']=='blanket-net.json':
@@ -262,7 +271,7 @@ def publish(repo, run_id, lease, output):
         if run['operation'] == 'model.import':
             model = dict(snapshot=snapshot, artifacts=artifacts)
             c.execute('INSERT INTO models VALUES(?,?,?)', (snapshot['model_ref']['model_id'], p['id'], canonical(model)))
-        if current and run['operation'] not in ('geometry.analyze','paint.recommend','blanket.detect_installation'):
+        if current and run['operation'] not in ('geometry.analyze','paint.recommend','blanket.detect_installation','blanket.analyze_scope'):
             if 'target_revision' in payload or run['operation'] not in ('engineering.save', 'paint.generate', 'paint.generate_batch', 'blanket.generate', 'drawing.export'):
                 repo.move_head(c, p, run['module'], revision)
             c.execute('INSERT OR REPLACE INTO results VALUES(?,?,?,?)', (p['id'], run['module'], revision['id'], run_id))

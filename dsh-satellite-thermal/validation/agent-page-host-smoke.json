@@ -1,0 +1,126 @@
+[
+  {
+    "path": "/agent",
+    "status": 200,
+    "bytes": 38372
+  },
+  {
+    "path": "/api/custom-agent/layout",
+    "status": 200,
+    "bytes": 385,
+    "value": {
+      "topbar": [
+        {
+          "plugin": "custom-workspace-versions",
+          "name": {
+            "zh": "版本管理",
+            "en": "Workspace Versions"
+          }
+        }
+      ],
+      "workspace": [
+        {
+          "plugin": "custom-agent-files",
+          "name": {
+            "zh": "文件与配置",
+            "en": "Files & Config"
+          }
+        },
+        {
+          "plugin": "custom-satellite-geometry",
+          "name": {
+            "zh": "几何建模",
+            "en": "Geometry Modeling"
+          }
+        },
+        {
+          "plugin": "custom-satellite-thermal",
+          "name": {
+            "zh": "热设计",
+            "en": "Thermal Design"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "path": "/api/custom-agent/versions",
+    "status": 200,
+    "bytes": 648,
+    "value": {
+      "thermalModels": false,
+      "agents": [
+        {
+          "id": "geometry",
+          "skillRoots": [
+            "D:\\Codes\\.worktrees\\dsh-satellite-geometry-agent-page\\plugin\\skills"
+          ],
+          "name": "几何建模智能体",
+          "dataPath": "D:\\Codes\\dsh-satellite-thermal\\runtime\\agent-page-validation-home\\users\\49076\\workspaces\\ws_geometry",
+          "previousDataPaths": []
+        },
+        {
+          "id": "thermal",
+          "skillRoots": [
+            "D:\\Codes\\.worktrees\\dsh-satellite-thermal-agent-page\\plugin\\skills"
+          ],
+          "name": "热设计智能体",
+          "dataPath": "D:\\Codes\\dsh-satellite-thermal\\runtime\\agent-page-validation-home\\users\\49076\\workspaces\\ws_thermal",
+          "previousDataPaths": []
+        }
+      ],
+      "catalogRevision": "initial",
+      "tasks": [],
+      "orphans": []
+    }
+  },
+  {
+    "path": "/satellite-geometry/viewer/",
+    "status": 200,
+    "bytes": 453
+  },
+  {
+    "path": "/satellite-thermal/",
+    "status": 200,
+    "bytes": 635
+  },
+  {
+    "path": "/api/satellite-geometry/check",
+    "status": 200,
+    "value": {
+      "ok": true,
+      "value": {
+        "status": "ok",
+        "service": "satellite-geometry",
+        "version": "0.3.0"
+      }
+    }
+  },
+  {
+    "path": "/api/satellite-thermal/check",
+    "status": 200,
+    "value": {
+      "ok": true,
+      "value": {
+        "status": "ok",
+        "version": "0.2.0",
+        "solver": {
+          "configured": true,
+          "connected": true,
+          "message": "NX 执行器已连接。"
+        },
+        "capabilities": {
+          "geometry": true,
+          "documents": true,
+          "sessionBindings": true,
+          "documentScreening": "local-keyword-context",
+          "nx": true,
+          "analysis": [
+            "steady-state"
+          ],
+          "transient": "planned"
+        }
+      }
+    }
+  }
+]

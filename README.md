@@ -1,24 +1,31 @@
-# Satellite drawing plugins delivery
+# 卫星工程插件交付源码
 
-This repository contains the source for the satellite drawing plugins prepared on 2026-11-11.
+本目录对应 GitHub 仓库 `lsylus/delivery-20261111`。2026-12-07 已同步当前喷漆、包覆和 COMSOL 热设计源码，并保留矩形加热器 0.2.2 的原交付源码。
 
-## Projects
+| 目录 | 插件版本 | 用途 |
+|---|---|---|
+| `dsh-satellite-drawings-paint-blanket/` | 喷漆 `0.2.0-dsh.1`、包覆 `0.5.0-dsh.1` | 简洁工作台、历史工程、同模型多部件方案、DSH安装面和局部露出规划 |
+| `dsh-satellite-thermal/` | `0.3.0-comsol.2` | 热拓扑、参数核查、历史工程、5090本机COMSOL稳态求解与温度云图 |
+| `dsh-satellite-heater-drawing-0.2.2/` | `0.2.2` | Excel驱动矩形加热器DWG/PDF出图，保持原交付 |
 
-| Directory | Versions | Purpose |
-| --- | --- | --- |
-| `dsh-satellite-drawings-paint-blanket/` | paint `0.1.0`, blanket `0.3.0` | STEP-based paint-protection and multilayer blanket drawings |
-| `dsh-satellite-heater-drawing-0.2.2/` | heater `0.2.2` | Excel-driven rectangular-heater DWG/PDF generation |
+每个项目保留独立的依赖、构建入口和测试。喷漆、包覆共用出图后端；热设计使用独立 Python service 与本机 COMSOL。三个插件的配套后端都要随前端一起更新，不能只替换网页文件。
 
-Each project has its own README, development instructions, lock files, tests and release build entrypoint. Start with the project-specific documentation rather than assuming the two services share runtime dependencies.
+## 19999 部署
 
-The paint/blanket repository includes the compact `simplified.step` demonstration, engineer-provided paint DWG, engineering requirements and automated synthetic/derived fixtures. The 670 MB original satellite assembly and the catch assembly are external acceptance inputs and are intentionally not committed.
+喷漆、包覆已替换19999原版本，热设计已新增。旧工程数据保留；正式浏览器已验证喷漆模型、图纸和历史可读取，包覆电机及工程历史可读取，热设计显示COMSOL已就绪。使用方式与验收范围见 [本次更新与部署说明](docs/20261207-workbenches.md)。
 
-## Release assets
+热设计支持稳态三维实体，目前不支持二维壳、瞬态与显式辐射连接倍率。COMSOL程序及许可、CAD转换器、账号配置、令牌、数据库和实际用户模型不属于源码仓库。
 
-Generated ZIP, TGZ and source archives are kept beside this repository on the 5090 build host and are excluded from Git. Upload them to a GitHub Release instead of committing them to the source branch. Exact current paths and checksums are listed in [RELEASE_ASSETS.md](RELEASE_ASSETS.md).
+## 安装包与 GitHub
 
-## Publication
+Git只提交源码、测试、说明和校验清单。5090本目录的 `release-artifacts/20261207/` 保存三个已安装的tgz，按原仓库规则忽略，不随git push上传；需要分发二进制时附到GitHub Release。文件名、位置与SHA256见 [RELEASE_ASSETS.md](RELEASE_ASSETS.md)。
 
-This root is the Git repository to publish. After adding a GitHub remote, push branch `main`. Do not initialize or publish the child directories as separate repositories unless the projects are intentionally split later.
+此根目录就是Git仓库，不要在子项目重复执行git init。推送的是当前main分支的提交：
 
-Production deployment still requires the target DSH private-plugin installer, account authorization, private backend state and external CAD/font resources. No credentials, account data or runtime databases belong in this repository.
+```sh
+cd /data/qmh/satellite-plugins-20261029/delivery-20261111
+git status --short --branch
+git push origin main
+```
+
+保留的演示/合成CAD夹具供回归使用。670 MB原始整星装配和catch装配仍是外部验收输入。运行中的服务使用独立发布目录；同步本源码仓库不重启或改动正式服务。

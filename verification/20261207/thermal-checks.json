@@ -1,0 +1,46 @@
+[
+  {
+    "folder": "web",
+    "command": [
+      "--test",
+      "validation/*.test.mjs"
+    ],
+    "exit": 0,
+    "output": "✔ stalled create connection response settles and aborts without retry (217.813966ms)\n✔ stalled create response body settles and aborts without retry (205.19015ms)\n✔ CRUD and health time out early while geometry, example and processing retain their longer allowance (2.525502ms)\n✔ completed creation preserves the response and clears its deadline (1.959062ms)\n✔ service error details remain actionable and external cancellation is respected (0.878216ms)\n✔ 温度云图必须同时具有有效温标和实际顶点颜色 (1.877896ms)\n✔ 无效或未回读温度不会被转换为 -273.15°C (0.233966ms)\n✔ 图例依据执行端线性RGB色带转换为sRGB，均匀温场使用首端颜色 (0.845161ms)\n✔ 真实能量收支按W与百分比展示，保留有符号残差 (0.450759ms)\n✔ 缺失热平衡报告不被判为通过，零设备功耗不显示虚假相对偏差 (0.305399ms)\n✔ 工作温限分别检查低温、高温和缺失；采用传入的冻结限值 (0.262027ms)\n✔ COMSOL 边界净热流按有符号净值呈现，兼容 camelCase 历史字段 (0.322341ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 588.142741\n"
+  },
+  {
+    "folder": "plugin",
+    "command": [
+      "--test",
+      "tests/*.test.mjs"
+    ],
+    "exit": 0,
+    "output": "✔ thermal transfer preserves the draft and includes the actual project revision (1.178469ms)\n✔ undefined and changed sessions are rejected instead of writing to a different draft (0.535283ms)\n✔ invalid revisions, blank prompts and oversized messages receive errors (0.28071ms)\n✔ official keyed sidebar body preserves session identity without a conversation shortcut (315.037405ms)\n✔ session context is bounded, isolated, and evidence rather than system instructions (39.010355ms)\n✔ the thermal Host can unload and reload without stale HTTP or Agent registrations (2.067932ms)\n✔ a linked account plugin reuses the launcher module, with no plugin-local copy (12.255091ms)\n✔ older hosts without a launcher anchor can still use installed dependencies (29.121945ms)\n✔ service configuration cannot smuggle credentials, queries, paths or protocols (1.630419ms)\n✔ authenticated proxy preserves multipart and PATCH while stripping browser credentials (44.875558ms)\n✔ DNS resolution stall returns a bounded actionable 504 and destroys upstream (94.640915ms)\n✔ TLS handshake stall is also bounded by the connection deadline (91.280333ms)\n✔ connected service that never answers returns 504 and closes its request (88.710425ms)\n✔ response deadline excludes active upload and streaming download time (244.915483ms)\n✔ cancelled browser request closes pending upstream without waiting for timeout (6.122165ms)\n✔ MCP discovers tools, forwards a frozen revision and reports service errors honestly (340.93529ms)\n✔ connection check tests unsaved settings without persisting or exposing credentials (53.152562ms)\n✔ Agent discovery uses one descriptor on the Host and both generations of browser slots (401.704394ms)\n✔ optional Host registration waits on old hosts and releases entries before plugin reload (0.50861ms)\nℹ tests 19\nℹ suites 0\nℹ pass 19\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1696.258009\n"
+  },
+  {
+    "folder": "web",
+    "command": [
+      "node_modules/typescript/bin/tsc",
+      "-b"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "folder": "web",
+    "command": [
+      "node_modules/vite/bin/vite.js",
+      "build"
+    ],
+    "exit": 0,
+    "output": "vite v6.4.4 building for production...\ntransforming...\n✓ 1759 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.56 kB │ gzip:   0.36 kB\ndist/assets/index-BToDbSGT.css   91.45 kB │ gzip:  18.06 kB\ndist/assets/index-BOjsNSPf.js   171.30 kB │ gzip:  52.59 kB\ndist/assets/graph-WYJUp5Dt.js   329.18 kB │ gzip: 106.34 kB\ndist/assets/three-BFZRcxmq.js   523.47 kB │ gzip: 132.57 kB\n✓ built in 12.41s\n"
+  },
+  {
+    "folder": "plugin",
+    "command": [
+      "build.mjs"
+    ],
+    "exit": 0,
+    "output": "DSH plugin client and workbench built.\n"
+  }
+]

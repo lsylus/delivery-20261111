@@ -54,6 +54,14 @@ def main():
         validate('complex',analysis,'AnalysisResult')
         (output/'complex-analysis.json').write_text(canonical(analysis))
         result={}
+    elif run['module']=='blanket' and run['operation']=='blanket.analyze_scope':
+        from ..paint.assets import load_model
+        from ..blanket.feature_scope import analyze
+        parameters=payload['request']['parameters']
+        model=load_model(root,payload['model'],instance_ids=set(parameters['target_instances'])|set(parameters['excluded_instances']))
+        report=analyze(model,payload['revision'],parameters)
+        (output/'coverage-scope.json').write_text(canonical(report))
+        result=dict(coverage_feature_count=len(report['features']))
     elif run['module']=='blanket' and run['operation']=='blanket.detect_installation':
         from ..paint.assets import load_model
         from ..blanket.installation import detect

@@ -24,6 +24,9 @@ class Repository:
             c.executescript('''
             CREATE TABLE IF NOT EXISTS host_project_access(project TEXT,owner TEXT,can_read INTEGER NOT NULL,can_write INTEGER NOT NULL,PRIMARY KEY(project,owner));
             CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,owner TEXT NOT NULL,body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS project_plans(id TEXT PRIMARY KEY,project TEXT NOT NULL,module TEXT NOT NULL,name TEXT NOT NULL,revision TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS active_project_plans(project TEXT NOT NULL,module TEXT NOT NULL,plan TEXT NOT NULL,PRIMARY KEY(project,module));
+            CREATE INDEX IF NOT EXISTS project_plans_scope ON project_plans(project,module);
             CREATE TABLE IF NOT EXISTS revisions(id TEXT PRIMARY KEY,project TEXT NOT NULL,module TEXT NOT NULL,body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,project TEXT NOT NULL,body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS models(id TEXT PRIMARY KEY,project TEXT NOT NULL,body TEXT NOT NULL);
@@ -70,7 +73,10 @@ class Repository:
 
     def get_project(self, principal, id_):
         with self.tx() as c:
-            return self.project(c, principal, id_)
+            project = self.project(c, principal, id_)
+            active = c.execute('SELECT plan FROM active_project_plans WHERE project=? AND module=?',
+                               (id_, principal.module)).fetchone()
+            return dict(project, active_plan_id=active['plan']) if active else project
 
     def head(self, p, module):
         return p['module_states'][module] or 'empty'
@@ -133,6 +139,9 @@ class Repository:
         p['module_states'][module] = revision['id']
         c.execute('UPDATE projects SET body=? WHERE id=?', (canonical(p), p['id']))
         c.execute('DELETE FROM results WHERE project=? AND module=?', (p['id'], module))
+        c.execute('''UPDATE project_plans SET revision=?,updated_at=? WHERE project=? AND module=?
+                     AND id=(SELECT plan FROM active_project_plans WHERE project=? AND module=?)''',
+                  (revision['id'], datetime.now(timezone.utc).isoformat(), p['id'], module, p['id'], module))
 
     def edit(self, principal, project, value):
         with self.tx() as c:

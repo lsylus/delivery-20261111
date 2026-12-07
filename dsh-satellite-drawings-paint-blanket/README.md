@@ -1,9 +1,9 @@
 # DSH Satellite Paint and Blanket Drawings
 
-DSH plugins and a shared Python service for satellite paint-protection drawings and multilayer blanket drawings.
+DSH plugins and a shared Python service for satellite paint-protection drawings and multilayer blanket drawings. The 2026-12-07 update adds the simplified workbenches, shared project history and component plans, and DSH installation/coverage planning.
 
-- Paint plugin: `@satellite-drawings/paint-plugin` `0.1.0`
-- Blanket plugin: `@satellite-drawings/blanket-plugin` `0.3.0`
+- Paint plugin: `@satellite-drawings/paint-plugin` `0.2.0-dsh.1`
+- Blanket plugin: `@satellite-drawings/blanket-plugin` `0.5.0-dsh.1`
 - Target host: DSH `0.2.2-rc.1`, known host commit `102617dbbb4a20b445bc66fc0790c1ea3488137b`
 - Supported Node.js: `^22.19.0 || >=24`
 - Python: `3.12`
@@ -50,7 +50,7 @@ The repository is sufficient to modify, test and build both plugins and the shar
 
 The current production host path defaults to `http://127.0.0.1:18777`. The account-host proxy currently limits one request to 64 MiB and uses a 30 second default request timeout. Large STEP acceptance must be performed in the target environment.
 
-The private installer workflow was verified with the packed paint `0.1.0` and blanket `0.3.0` archives. Live `9999` installation acceptance has not been completed, so a successful source build must not be presented as production acceptance.
+Paint 0.2.0-dsh.1 and blanket 0.5.0-dsh.1 are installed on the 5090 DSH host at port 19999. The formal browser loaded both workbenches and existing project history; existing paint drawings were readable. This does not claim live 9999 acceptance or manufacturing approval. See [the current deployment note](../docs/20261207-workbenches.md).
 
 ## Release provenance
 

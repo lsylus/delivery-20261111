@@ -12,3 +12,7 @@
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Current and historical generated plugin packages stay local; see RELEASE_ASSETS.md.
+/dsh-satellite-drawings-sidebar-20261111/
+/release-artifacts/

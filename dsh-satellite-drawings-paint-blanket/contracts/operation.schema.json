@@ -34,7 +34,8 @@
             "history.undo",
             "history.redo",
             "geometry.analyze",
-            "engineering.rebind"
+            "engineering.rebind",
+            "blanket.analyze_scope"
           ]
         },
         "project_id": {
@@ -245,13 +246,19 @@
                 "properties": {
                   "target_instances": {
                     "type": "array",
-                    "items": {"type": "string", "minLength": 1},
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
                     "minItems": 1,
                     "uniqueItems": true
                   },
                   "excluded_instances": {
                     "type": "array",
-                    "items": {"type": "string", "minLength": 1},
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
                     "minItems": 0,
                     "uniqueItems": true
                   },
@@ -261,7 +268,11 @@
                     "maximum": 0.1
                   }
                 },
-                "required": ["target_instances", "excluded_instances", "maximum_gap_mm"],
+                "required": [
+                  "target_instances",
+                  "excluded_instances",
+                  "maximum_gap_mm"
+                ],
                 "additionalProperties": false
               }
             }
@@ -300,15 +311,42 @@
           }
         },
         {
-          "if": {"properties": {"operation": {"const": "paint.recommend"}}},
-          "then": {"properties": {"parameters": {"$ref": "paint.schema.json#/$defs/PaintRecommendationInput"}}}
-        },
-        {
-          "if": {"properties": {"operation": {"const": "paint.generate_batch"}}},
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "paint.recommend"
+              }
+            }
+          },
           "then": {
             "properties": {
-              "parameters": {"$ref": "paint.schema.json#/$defs/PaintBatchInput"},
-              "overrides": {"type": "array", "items": {"$ref": "paint.schema.json#/$defs/PaintOverride"}, "uniqueItems": true, "x-uniqueBy": "id"}
+              "parameters": {
+                "$ref": "paint.schema.json#/$defs/PaintRecommendationInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "paint.generate_batch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "paint.schema.json#/$defs/PaintBatchInput"
+              },
+              "overrides": {
+                "type": "array",
+                "items": {
+                  "$ref": "paint.schema.json#/$defs/PaintOverride"
+                },
+                "uniqueItems": true,
+                "x-uniqueBy": "id"
+              }
             }
           }
         },
@@ -510,14 +548,39 @@
                 "oneOf": [
                   {
                     "type": "object",
-                    "properties": {"result_id": {"type": "string", "minLength": 1}, "draft": {"const": true}, "preview": {"type": "boolean"}},
-                    "required": ["result_id", "draft"],
+                    "properties": {
+                      "result_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "draft": {
+                        "const": true
+                      },
+                      "preview": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "result_id",
+                      "draft"
+                    ],
                     "additionalProperties": false
                   },
                   {
                     "type": "object",
-                    "properties": {"batch_result_id": {"type": "string", "minLength": 1}, "draft": {"const": true}},
-                    "required": ["batch_result_id", "draft"],
+                    "properties": {
+                      "batch_result_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "draft": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "batch_result_id",
+                      "draft"
+                    ],
                     "additionalProperties": false
                   }
                 ]
@@ -655,6 +718,22 @@
             "properties": {
               "parameters": {
                 "$ref": "complex.schema.json#/$defs/RebindInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "blanket.analyze_scope"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "$ref": "blanket.schema.json#/$defs/CoverageScopeInput"
               }
             }
           }

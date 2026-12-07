@@ -204,13 +204,30 @@ def generate(parameters,model,revision,output=None,previous=None):
     phase('recognize')
     original_hashes={o.id:shape_hash(o.shape) for o in selected};parts=[];refs=[]
     working=[o.shape.copy() for o in selected]
-    if any(frame.local(shape.copy()).BoundingBox().zmin<-10*EPS for shape in working):
-        raise BlanketError('installation_direction_must_face_selected_object')
     for o,shape in zip(selected,working):
         for part in recognize(shape):
             part['id']='feature-'+str(len(parts)+1);part['instance_id']=o.id
             part['support_face_ids']=[o.refs[i]['entity_id'] for i in part['support']]
             refs.append([o.refs[i] for i in part['support']]);parts.append(part)
+    from .feature_scope import feature_key, feature_row
+    for part in parts:
+        part['scope_id']=feature_key(model,occurrences[part['instance_id']],part)
+    excluded_features=set(parameters.get('excluded_features',[]))
+    if not excluded_features <= {part['scope_id'] for part in parts}:
+        raise BlanketError('needs_reselection: unknown or foreign feature')
+    source=cq.Compound.makeCompound(working)
+    excluded_parts=[part for part in parts if part['scope_id'] in excluded_features]
+    excluded_rows=[feature_row(model,occurrences[part['instance_id']],part) for part in excluded_parts]
+    excluded_native=[_primitive(part,1.) for part in excluded_parts]
+    required_source=boolean(BRepAlgoAPI_Cut,source,_union(excluded_native)) if excluded_native else source
+    if not required_source.Solids() or not required_source.isValid():raise BlanketError('feature_scope_empty_or_invalid')
+    if frame.local(required_source.copy()).BoundingBox().zmin<-10*EPS:
+        raise BlanketError('installation_direction_must_face_selected_object')
+    if excluded_native and sum(f.Area() for f in boolean(BRepAlgoAPI_Common,installation_face,required_source).Faces())<EPS:
+        raise BlanketError('installation_face_removed_by_scope')
+    retained=[i for i,part in enumerate(parts) if part['scope_id'] not in excluded_features]
+    parts=[parts[i] for i in retained];refs=[refs[i] for i in retained]
+    if not parts:raise BlanketError('feature_scope_empty_or_invalid')
     # A conservative uniform factor keeps circles native under anisotropic
     # requested allowances and never shrinks any primitive or its source.
     phase('native_union')
@@ -218,16 +235,16 @@ def generate(parameters,model,revision,output=None,previous=None):
     base=_clip_to_installation_side(_union([_primitive(p,1.) for p in parts]),frame)
     envelope=_clip_to_installation_side(_union(native_parts),frame)
     phase('coverage')
-    source=cq.Compound.makeCompound(working);outside=boolean(BRepAlgoAPI_Cut,source,envelope)
+    outside=boolean(BRepAlgoAPI_Cut,required_source,envelope)
     outside_volume=sum(s.Volume() for s in outside.Solids())
-    if outside_volume>max(1e-5,source.Volume()*1e-9):raise BlanketError('feature_cover_unrecognized_source_geometry: native coverage failed')
+    if outside_volume>max(1e-5,required_source.Volume()*1e-9):raise BlanketError('feature_cover_unrecognized_source_geometry: native coverage failed')
     phase('native_charts')
     evaluation_faces=envelope.Faces();installation_caps=_installation_caps(envelope,frame)
     native=[f for f in evaluation_faces if not any(f.isSame(cap) for cap in installation_caps)];opening_report=[]
-    if excluded_ids:
+    feature_openings=[(row,solid) for row,solid in zip(excluded_rows,excluded_native) if frame.local(solid.copy()).BoundingBox().zmax>10*EPS]
+    if excluded_ids or feature_openings:
         from .regular_cover import _auto_openings
         from .openings import face as opening_face
-        from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
         from shapely.geometry import Polygon
         specs={}
         for index,f in enumerate(native):
@@ -236,6 +253,8 @@ def generate(parameters,model,revision,output=None,previous=None):
             if len(patches)!=1:raise BlanketError('feature_opening_chart_unsupported')
             specs[key]=dict(face=f,outer=patches[0]['loops'][0],origin=(np.array(m['origin'])+m['u_origin']*np.array(m['x_axis'])).tolist(),u=m['x_axis'],v=m['y_axis'],index=index,domain=Polygon(patches[0]['loops'][0]['points'],[h['points'] for h in patches[0]['loops'][1:]]))
         excluded=[(occurrences[i],occurrences[i].shape.copy()) for i in excluded_ids]
+        from types import SimpleNamespace
+        excluded += [(SimpleNamespace(id=row['candidate_id']),solid) for row,solid in feature_openings]
         for occurrence,solid in excluded:
             if not solid.isValid():raise BlanketError('feature_excluded_requires_valid_geometry')
             for f in native:
@@ -285,6 +304,7 @@ def generate(parameters,model,revision,output=None,previous=None):
     default_net=unfold(panels,defaults)
     counts=summary(parameters,len(default_net['pieces']));ratio=envelope.Volume()/base.Volume()
     identity=dict(model_ref=model.model_ref,target_instances=sorted(ids),excluded_instances=sorted(excluded_ids),policy=POLICY,construction_version='native-serial-feature-union-installation-open-v2',source_hashes=original_hashes)
+    if excluded_features:identity.update(excluded_features=sorted(excluded_features),construction_version='native-feature-scope-installation-open-v1')
     baseline=dict(id='baseline-'+fingerprint(identity),source_revision=revision,algorithm=ALGORITHM,
                   parameters=dict(identity=identity,volume_definition='Native union of recognized enclosing analytic primitives before allowance, clipped at the installation plane; source recesses are filled'),
                   closed_shape_ref='baseline.brep',volume_mm3=base.Volume(),openings_closure=['installation-bottom-evaluation-only'],confirmed_revision=revision)
@@ -295,11 +315,11 @@ def generate(parameters,model,revision,output=None,previous=None):
         baseline=copy.deepcopy(previous)
     circular_interfaces=any(i['native_curve_types']==['CIRCLE'] for i in interfaces)
     feature_report=dict(features=[dict(id=p['id'],kind=p['kind'],label=p['label'],instance_id=p['instance_id'],support_face_ids=p['support_face_ids'],parameters={k:v for k,v in p.items() if k not in ('id','support','support_face_ids','instance_id','label','kind')}) for p in parts],
-                        interfaces=interfaces,primitive_count=len(parts),manufacturing_panel_count=len(panels),default_piece_count=len(default_net['pieces']),
+                        interfaces=interfaces,excluded_features=excluded_rows,coverage_reason=parameters.get('coverage_reason',''),primitive_count=len(parts),manufacturing_panel_count=len(panels),default_piece_count=len(default_net['pieces']),
                         uncovered_source_volume_mm3=outside_volume,excluded_instances=sorted(excluded_ids),openings=opening_report,internal_surface_policy='union_exterior_only',
                         allowance_policy='uniform_conservative_maximum_requested_factor',effective_allowance_factor=factor,
                         interface_pattern_status='generated_draft_needs_material_sample' if circular_interfaces else 'resolved_by_planar_net',installation_surface_policy='selected_installation_plane_clipped_from_manufacturing',installation_opening=True,bottom_fixed=False,auto_fixed_points=parameters.get('auto_fixed_points',True))
-    checks=[record('coverage',True,dict(outside_volume_mm3=outside_volume,source_faces=len(source.Faces())),'All original native source solids retained in containment Boolean','mm3'),
+    checks=[record('coverage',True,dict(outside_volume_mm3=outside_volume,source_faces=len(source.Faces()),excluded_source_volume_mm3=source.Volume()-required_source.Volume()),'All required native geometry after explicit feature exclusions retained in containment Boolean','mm3'),
             record('topology',True,dict(manufacturing_faces=len(native),primitive_count=len(parts),internal_faces_removed=True,evaluation_caps=['installation-bottom']),'Only valid exterior faces above the installation plane are manufacturing panels; the installation cap is evaluation-only'),
             record('piece_limit',not counts['requirements_unmet'],counts,'Independent cutting pieces per layer'),
             record('volume_ratio',True,dict(ratio=ratio,reference=parameters.get('volume_ratio_reference',1.2),baseline_volume_mm3=base.Volume(),cover_volume_mm3=envelope.Volume()),'Volume allowance is an informational reference','ratio'),

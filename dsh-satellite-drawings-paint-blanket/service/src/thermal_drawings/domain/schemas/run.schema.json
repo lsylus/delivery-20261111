@@ -43,7 +43,8 @@
             "history.undo",
             "history.redo",
             "geometry.analyze",
-            "engineering.rebind"
+            "engineering.rebind",
+            "blanket.analyze_scope"
           ]
         },
         "input_revision": {

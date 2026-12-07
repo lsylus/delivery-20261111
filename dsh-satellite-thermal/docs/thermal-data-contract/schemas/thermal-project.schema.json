@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh.local/contracts/thermal-project.schema.json",
+  "title": "DSH Satellite Thermal Project",
+  "description": "热服务公共项目状态。以下划线开头的内部字段不属于公共契约。",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "revision",
+    "geometry",
+    "components",
+    "links",
+    "boundaries",
+    "cases",
+    "orbit",
+    "settings",
+    "documents",
+    "issues",
+    "runs"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,96}$"},
+    "name": {"type": "string", "maxLength": 160},
+    "revision": {"type": "integer", "minimum": 0},
+    "createdAt": {"type": "string"},
+    "updatedAt": {"type": "string"},
+    "geometry": {"$ref": "#/$defs/geometry"},
+    "components": {"type": "array", "maxItems": 5000, "items": {"$ref": "#/$defs/component"}},
+    "links": {"type": "array", "items": {"$ref": "#/$defs/link"}},
+    "boundaries": {"type": "array", "items": {"$ref": "#/$defs/boundary"}},
+    "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}},
+    "orbit": {"$ref": "#/$defs/orbit"},
+    "settings": {"$ref": "#/$defs/settings"},
+    "documents": {"type": "array", "items": {"type": "object"}},
+    "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+    "runs": {"type": "array", "items": {"$ref": "#/$defs/run"}}
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "vector3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"type": "number"}
+    },
+    "bounds6": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"type": "number"}
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["status", "source"],
+      "properties": {
+        "status": {"enum": ["manual", "estimated", "derived", "provided"]},
+        "source": {"type": "string"},
+        "originalValue": {},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["status", "source"],
+      "properties": {
+        "status": {"enum": ["empty", "importing", "ready", "error"]},
+        "source": {"type": "string"},
+        "filename": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "artifactId": {"type": "string"},
+        "previewArtifactId": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "face": {
+      "type": "object",
+      "required": ["id", "index", "name", "normal", "center", "areaMm2", "boundsMm", "geometryType"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "index": {"type": "integer", "minimum": 1},
+        "name": {"type": "string"},
+        "normal": {"$ref": "#/$defs/vector3"},
+        "center": {"$ref": "#/$defs/vector3"},
+        "areaMm2": {"type": "number", "minimum": 0},
+        "boundsMm": {"$ref": "#/$defs/bounds6"},
+        "geometryType": {"type": "string"},
+        "emissivity": {"type": "number", "minimum": 0, "maximum": 1},
+        "absorptivity": {"type": "number", "minimum": 0, "maximum": 1},
+        "side": {"type": "string"},
+        "availableSides": {"type": "array", "items": {"type": "string"}},
+        "provenance": {"type": "object", "additionalProperties": {"$ref": "#/$defs/provenance"}}
+      },
+      "additionalProperties": true
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "id", "name", "stepIndex", "kind", "center", "size", "boundsMm",
+        "volumeMm3", "surfaceAreaMm2", "faces"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "sourceId": {"type": "string"},
+        "name": {"type": "string", "maxLength": 160},
+        "stepIndex": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["solid", "shell"]},
+        "center": {"$ref": "#/$defs/vector3"},
+        "size": {"$ref": "#/$defs/vector3"},
+        "boundsMm": {"$ref": "#/$defs/bounds6"},
+        "volumeMm3": {"type": "number", "minimum": 0},
+        "surfaceAreaMm2": {"type": "number", "minimum": 0},
+        "material": {"type": "string"},
+        "conductivity": {"type": "number", "exclusiveMinimum": 0},
+        "density": {"type": "number", "exclusiveMinimum": 0},
+        "specificHeat": {"type": "number", "exclusiveMinimum": 0},
+        "power": {"type": "number", "minimum": 0},
+        "emissivity": {"type": "number", "minimum": 0, "maximum": 1},
+        "absorptivity": {"type": "number", "minimum": 0, "maximum": 1},
+        "thickness": {"type": "number", "exclusiveMinimum": 0},
+        "temperatureLimitMin": {"type": "number", "minimum": 0},
+        "temperatureLimitMax": {"type": "number", "minimum": 0},
+        "faces": {"type": "array", "items": {"$ref": "#/$defs/face"}},
+        "provenance": {"type": "object", "additionalProperties": {"$ref": "#/$defs/provenance"}}
+      },
+      "additionalProperties": true
+    },
+    "target": {
+      "type": "object",
+      "required": ["componentId"],
+      "properties": {
+        "componentId": {"type": "string", "minLength": 1},
+        "faceId": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "link": {
+      "type": "object",
+      "required": ["id", "source", "target", "kind", "value", "unit", "provenance"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "sourceFace": {"type": "string", "minLength": 1},
+        "targetFace": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["contact", "conductance", "radiation"]},
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"enum": ["m2*K/W", "m²*K/W", "W/K", "1"]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      },
+      "additionalProperties": true
+    },
+    "boundary": {
+      "type": "object",
+      "required": ["id", "name", "kind", "targets", "value", "unit", "provenance"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string"},
+        "kind": {"enum": ["space", "heatflux", "temperature"]},
+        "targets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/target"}},
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"enum": ["W/m2", "W/m²", "K"]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      },
+      "additionalProperties": true
+    },
+    "flux": {
+      "type": "object",
+      "required": ["+X", "-X", "+Y", "-Y", "+Z", "-Z"],
+      "properties": {
+        "+X": {"type": "number", "minimum": 0},
+        "-X": {"type": "number", "minimum": 0},
+        "+Y": {"type": "number", "minimum": 0},
+        "-Y": {"type": "number", "minimum": 0},
+        "+Z": {"type": "number", "minimum": 0},
+        "-Z": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "required": ["id", "name", "kind", "time", "season", "source", "flux", "valueKind", "opticalCoefficientsApplied"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string"},
+        "kind": {"type": "string"},
+        "time": {"type": "number"},
+        "season": {"enum": ["spring", "summer", "autumn", "winter"]},
+        "source": {"type": "string"},
+        "flux": {"$ref": "#/$defs/flux"},
+        "fluxProvenance": {"type": "object"},
+        "valueKind": {"type": "string"},
+        "opticalCoefficientsApplied": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "orbit": {
+      "type": "object",
+      "required": ["semiMajorAxisKm", "eccentricity", "inclinationDeg", "raanDeg", "argumentOfPerigeeDeg", "trueAnomalyDeg", "season"],
+      "properties": {
+        "semiMajorAxisKm": {"type": "number"},
+        "eccentricity": {"type": "number", "minimum": 0, "maximum": 0.99},
+        "inclinationDeg": {"type": "number", "minimum": 0, "maximum": 180},
+        "raanDeg": {"type": "number"},
+        "argumentOfPerigeeDeg": {"type": "number"},
+        "trueAnomalyDeg": {"type": "number"},
+        "season": {"enum": ["spring", "summer", "autumn", "winter"]},
+        "provenance": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "settings": {
+      "type": "object",
+      "required": ["autoRun", "meshSizeMm", "spaceTemperatureK", "initialTemperatureK"],
+      "properties": {
+        "autoRun": {"const": false},
+        "meshSizeMm": {"type": "number", "exclusiveMinimum": 0},
+        "spaceTemperatureK": {"type": "number", "minimum": 0},
+        "initialTemperatureK": {"type": "number", "exclusiveMinimum": 0},
+        "provenance": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "issue": {
+      "type": "object",
+      "required": ["id", "severity", "message"],
+      "properties": {
+        "id": {"type": "string"},
+        "severity": {"type": "string"},
+        "message": {"type": "string"},
+        "componentId": {"type": "string"},
+        "field": {"type": "string"},
+        "resolution": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["id", "name", "url", "size", "sha256", "mediaType"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "url": {"type": "string"},
+        "size": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "mediaType": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "run": {
+      "type": "object",
+      "required": ["id", "projectId", "revision", "status", "stage", "progress", "message", "inputHash", "artifacts"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^run-[A-Za-z0-9_-]+$"},
+        "projectId": {"type": "string"},
+        "revision": {"type": "integer", "minimum": 0},
+        "caseId": {"type": "string"},
+        "caseName": {"type": "string"},
+        "status": {"enum": ["queued", "waiting_connection", "preparing", "modeling", "checking", "solving", "extracting", "cancel_requested", "completed", "failed", "cancelled"]},
+        "stage": {"type": "string"},
+        "progress": {"type": "number", "minimum": 0, "maximum": 100},
+        "message": {"type": "string"},
+        "inputHash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+        "events": {"type": "array", "items": {"type": "object"}},
+        "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+        "readback": {"type": "object"},
+        "result": {"type": "object"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

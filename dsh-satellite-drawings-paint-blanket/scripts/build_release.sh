@@ -16,7 +16,7 @@ npm pack --workspace @satellite-drawings/blanket-plugin --pack-destination "$OUT
 
 (
   cd "$OUT"
-  sha256sum satellite-drawings-paint-plugin-0.1.0.tgz satellite-drawings-blanket-plugin-0.3.0.tgz > SHA256SUMS.txt
+  sha256sum satellite-drawings-paint-plugin-0.2.0-dsh.1.tgz satellite-drawings-blanket-plugin-0.5.0-dsh.1.tgz > SHA256SUMS.txt
   sha256sum -c SHA256SUMS.txt
 )
 

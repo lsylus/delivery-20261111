@@ -1,37 +1,17 @@
-# Release assets on 5090
+# 5090上的安装包与GitHub Release
 
-These files are intentionally outside the Git commit and should be uploaded through GitHub Releases.
+2026-12-07当前正式19999使用以下三个安装包。它们已复制到本仓库目录下的`release-artifacts/20261207/`，该目录按原有规则不进入Git；git push源码后，可将tgz作为GitHub Release附件上传。
 
-## Paint and blanket
+| 文件 | SHA256 |
+|---|---|
+| `lbk-dsh-satellite-thermal-0.3.0-comsol.2.tgz` | `36acc7f6aebea058c9d0998e8bab9df55f355fde5fc14e8d3f883161101751bd` |
+| `satellite-drawings-blanket-plugin-0.5.0-dsh.1.tgz` | `ffd0cac87f874fcdd9617c457c2873a4c71796f27cfa46e83230b5dbc7590f5b` |
+| `satellite-drawings-paint-plugin-0.2.0-dsh.1.tgz` | `7b33427f1a4bf2c9a5b2a56aed442018da4b4e2886eadcaf8bbf5f13074749d2` |
 
-Latest installable archives with the right-sidebar entries and UTF-8 STEP upload
-filename support:
+绝对目录：`/data/qmh/satellite-plugins-20261029/delivery-20261111/release-artifacts/20261207/`。同目录`SHA256SUMS.txt`可用于校验。对应源码版本也保存在`verification/20261207/release-manifest.json`。
 
-`/data/qmh/satellite-plugins-20261029/delivery-20261111/dsh-satellite-drawings-sidebar-20261111/plugins`
+热设计tgz包含运行依赖以便离线安装；COMSOL程序和许可不在包中。前端和配套Python服务必须同时部署。完整部署说明见[本次工作台更新](docs/20261207-workbenches.md)。
 
-- `satellite-drawings-paint-plugin-0.1.0.tgz`
-  SHA256 `1ee4418b0178368269b294ab0ba9fac74719aed28418d519952e216c7f1fa375`
-- `satellite-drawings-blanket-plugin-0.3.0.tgz`
-  SHA256 `d6301207a997e2a59be075734bd5ec4a1a75aef62b735d9bace5a508ec090280`
+矩形加热器保持0.2.2，原源归档仍为`dsh-satellite-heater-drawing-0.2.2-github-source.tar.gz`（Git忽略）。旧喷漆0.1.0、包覆0.3.0包仍留在`dsh-satellite-drawings-sidebar-20261111/plugins/`供历史恢复，不作为本次最新版发布。
 
-Historical unified delivery directory:
-
-`/data/qmh/satellite-plugins-20261029/delivery-20261111/dsh-satellite-drawings-paint-0.1.0-blanket-0.3.0`
-
-Unified ZIP:
-
-- `dsh-satellite-drawings-paint-0.1.0-blanket-0.3.0.zip`
-- SHA256 `e4d5ace2756c18f0fc120a923f05e79a140c72084dbd4421415a8cb2573b357e`
-
-The historical directory also contains earlier paint `0.1.0` and blanket `0.3.0`
-TGZ files, source archive, manifest and `SHA256SUMS.txt`. Do not publish those
-earlier TGZ files as the latest plugin assets.
-
-## Heater
-
-Source archive:
-
-- `/data/qmh/satellite-plugins-20261029/delivery-20261111/dsh-satellite-heater-drawing-0.2.2-github-source.tar.gz`
-- SHA256 `8a5e5915e306403f5e286464035428b7a28871ca8550987cd37b02e0cc973430`
-
-Heater plugin release packages remain under the heater project's ignored `dist/` directory. Verify their current hashes before attaching them to a GitHub Release.
+本地另提供热设计完整安装套件：`release-artifacts/20261207/thermal-comsol-installation.zip`，含同一插件、配套后端、完整源码及校验。版本随插件为0.3.0-comsol.2。

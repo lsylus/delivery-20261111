@@ -12,6 +12,8 @@ from .checks import evaluate
 
 
 def generate(parameters,model,revision,output=None,previous=None):
+    if parameters.get('excluded_features') and parameters.get('envelope_policy')!='feature_composite_v1':
+        raise BlanketError('feature_exclusions_require_feature_composite_policy')
     validate('blanket',parameters)
     if parameters['envelope_policy']=='feature_composite_v1':
         from .feature_cover import generate as feature_generate

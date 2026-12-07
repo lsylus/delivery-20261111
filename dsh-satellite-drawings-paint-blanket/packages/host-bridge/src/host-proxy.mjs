@@ -2,6 +2,7 @@ import {safePath,staticHandler} from './proxy.mjs';
 import {createHostIdentity} from './host-identity.mjs';
 import {loadHostModule} from './host-runtime.mjs';
 import {callTool,toolCatalog} from './commands.mjs';
+import {nativeToolParameters} from './tool-parameters.mjs';
 const fail=(res,status,code)=>{if(res.destroyed)return;res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({code,message:code}));};
 export async function registerHost(ctx,config,module,publicRoot){
   const authority=await createHostIdentity(ctx,config,module),prefix=`/api/satellite-${module}`;
@@ -37,17 +38,15 @@ export async function registerHost(ctx,config,module,publicRoot){
   ctx.tools.register(defineTool({name:`satellite_${module}_host_status`,description:'Read this account drawings host public enrollment and backend connection facts; contains no private keys.',parameters:{},
     output:{schema:{type:'json'},render:(_args,v)=>[{type:'text',text:JSON.stringify(v)}]},
     execute:async(_args,exec)=>{await authority.tool(exec);return authority.info();}}));
-  for(const [index,tool] of toolCatalog(module).entries()) {
-    const parameters=index===0
-      ? {operation:{type:'string',required:true,enum:tool.inputSchema.properties.operation.enum},parameters:{type:'object',required:true,additionalProperties:true}}
-      : {run_id:{type:'string',required:true},action:{type:'string',required:true,enum:['status','cancel']}};
+  for(const tool of toolCatalog(module)) {
+    const parameters=nativeToolParameters(tool);
     ctx.tools.register(defineTool({name:tool.name,description:tool.description,parameters,
       output:{schema:{type:'json'},render:(_args,v)=>[{type:'text',text:JSON.stringify(v)}]},
       execute:async(args,exec)=>{
         const context=await authority.tool(exec);
         const api=async(route,options={})=>{const result=await context.api(route,{...options,headers:options.body?{'content-type':'application/json'}:{},signal:exec.signal});const v=JSON.parse(result.data);if(result.status>=400)throw Error(v.code||'service_error');return v;};
         return callTool(module,{name:tool.name,arguments:args},async()=>{
-          if(index===1)return {identity:context.identity,api};
+          if(tool.name===`satellite_${module}_run`)return {identity:context.identity,api};
           const binding=await api('/sessions/'+context.identity.session_id+'/binding');
           const project=await api('/projects/'+binding.project_id);
           const revision=await api(`/projects/${project.id}/revisions/${project.module_states[module]}`);

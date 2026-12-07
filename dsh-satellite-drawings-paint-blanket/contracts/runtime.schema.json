@@ -216,6 +216,41 @@
         "upload_limit_bytes"
       ],
       "additionalProperties": false
+    },
+    "CreatePlan": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": ".*\\S.*"
+        },
+        "expected_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "name",
+        "expected_revision"
+      ],
+      "additionalProperties": false
+    },
+    "ActivatePlan": {
+      "type": "object",
+      "properties": {
+        "expected_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "expected_revision"
+      ],
+      "additionalProperties": false
     }
   }
 }

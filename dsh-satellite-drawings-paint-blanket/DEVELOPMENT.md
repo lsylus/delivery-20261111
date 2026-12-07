@@ -57,8 +57,8 @@ bash scripts/build_release.sh
 Expected files:
 
 ```text
-dist/plugin-release/satellite-drawings-paint-plugin-0.1.0.tgz
-dist/plugin-release/satellite-drawings-blanket-plugin-0.3.0.tgz
+dist/plugin-release/satellite-drawings-paint-plugin-0.2.0-dsh.1.tgz
+dist/plugin-release/satellite-drawings-blanket-plugin-0.5.0-dsh.1.tgz
 dist/plugin-release/SHA256SUMS.txt
 ```
 

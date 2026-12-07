@@ -15,7 +15,7 @@ test('STEP selection, real regions, chat/control edits, history, persisted drawi
  await expect(page.getByLabel('目标面')).not.toHaveValue('');await expect(page.getByTestId('selection-count')).toHaveText('已选 1 个面');
  recordSession('real-canvas-selection',{selected_index:await page.getByLabel('目标面').inputValue(),selection_count:await page.getByTestId('selection-count').innerText()});
  await page.getByLabel('目标面').selectOption(selected);
- await page.getByRole('button',{name:'生成保护区',exact:true}).click();await expect(page.getByTestId('check-state')).toHaveText('规则检查：passed');
+ await page.getByRole('button',{name:'生成保护区',exact:true}).click();await expect(page.getByTestId('check-state')).toHaveText('规则检查：已通过');
  const initial=await api(page,`/projects/${c.project}/paint-result`);
  await page.getByLabel('接触外扩 mm').fill('4');await expect(page.getByRole('button',{name:'导出 DWG 草稿'})).toBeDisabled();await expect(page.getByRole('button',{name:'保存工程包',exact:true})).toBeDisabled();await page.getByLabel('接触外扩 mm').fill('3');
  await rect(page,[-45,25],[-35,35]);await page.getByLabel('对话修改').fill('这里补保护');await page.getByRole('button',{name:'预览对话修改'}).click();await expect(page.getByTestId('command-preview')).toContainText(initial.result_id);await expect(page.getByRole('button',{name:'导出 DWG 草稿'})).toBeDisabled();await edit(page);
@@ -37,7 +37,7 @@ test('existing gearbox STEP plane: UI selection to editable real DWG',async({pag
  const c=await start(page,context),candidate=JSON.parse(fs.readFileSync('docs/evidence/B09/real/candidate.json','utf8'));
  await page.getByRole('button',{name:'新建工程',exact:true}).click();await expect(page.getByTestId('viewer')).toHaveCount(0);
  await page.getByLabel('导入 STEP',{exact:true}).setInputFiles(candidate.source_path);await expect(page.getByTestId('viewer')).toHaveAttribute('data-ready','true');
- const project=await page.getByTestId('project').innerText();await page.getByLabel('目标面').selectOption(String(candidate.target_index));await page.getByRole('button',{name:'生成保护区',exact:true}).click();await expect(page.getByTestId('check-state')).toHaveText('规则检查：passed');
+ const project=await page.getByTestId('project').innerText();await page.getByLabel('目标面').selectOption(String(candidate.target_index));await page.getByRole('button',{name:'生成保护区',exact:true}).click();await expect(page.getByTestId('check-state')).toHaveText('规则检查：已通过');
  const initial=await api(page,`/projects/${project}/paint-result`),model=await api(page,`/projects/${project}/models/${initial.paint.model_ref.model_id}`);expect(model.snapshot.source_manifest.files[0].sha256).toBe(candidate.source_sha256);
  const revision=await api(page,`/projects/${project}/revisions/${initial.paint.revision_id}`);expect(revision.selection[0].signature).toEqual(candidate.target.signature);
  const pts=candidate.reference_points;await rect(page,pts[0],pts[2]);await page.getByLabel('对话修改').fill('这里补保护');await page.getByRole('button',{name:'预览对话修改'}).click();await edit(page);

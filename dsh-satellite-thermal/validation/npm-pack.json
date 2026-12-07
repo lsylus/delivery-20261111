@@ -1,0 +1,79 @@
+[
+  {
+    "id": "@lbk/dsh-satellite-thermal@0.2.0",
+    "name": "@lbk/dsh-satellite-thermal",
+    "version": "0.2.0",
+    "filename": "lbk-dsh-satellite-thermal-0.2.0.tgz",
+    "size": 322695,
+    "unpackedSize": 1144085,
+    "files": [
+      {
+        "path": "public/assets/index-Q9m4pmx4.css",
+        "size": 83455
+      },
+      {
+        "path": "public/index.html",
+        "size": 635
+      },
+      {
+        "path": "lib/client.js",
+        "size": 8381
+      },
+      {
+        "path": "public/assets/graph-WYJUp5Dt.js",
+        "size": 329177
+      },
+      {
+        "path": "public/assets/index-CnIhDNtI.js",
+        "size": 167913
+      },
+      {
+        "path": "public/assets/three-BFZRcxmq.js",
+        "size": 523474
+      },
+      {
+        "path": "package.json",
+        "size": 1348
+      },
+      {
+        "path": "src/client.jsx",
+        "size": 4659
+      },
+      {
+        "path": "README.md",
+        "size": 1300
+      },
+      {
+        "path": "skills/satellite-thermal/SKILL.md",
+        "size": 3226
+      },
+      {
+        "path": "src/context.mjs",
+        "size": 968
+      },
+      {
+        "path": "src/http.mjs",
+        "size": 5153
+      },
+      {
+        "path": "src/index.mjs",
+        "size": 4926
+      },
+      {
+        "path": "install-profile.mjs",
+        "size": 1549
+      },
+      {
+        "path": "mcp/server.mjs",
+        "size": 7842
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 79
+      }
+    ],
+    "shasum": "56ea6bb19e6386b1bc75549ca6f6bd35d43694f8",
+    "sha256": "c3efaa5759cce05bfd72f9e5ff1dee05297c0bffb84d9192b54f493d6bfea672",
+    "integrity": "sha512-5etJoJls4Y8mewN16h+QtOcu/+GHAszHAnGX1MCWpXJvAX9C+MzYEPZJ8naQe+HRUpZjL8wcDoSFfSr1PHwiHA=="
+  }
+]

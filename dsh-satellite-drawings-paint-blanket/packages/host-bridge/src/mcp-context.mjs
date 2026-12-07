@@ -7,7 +7,7 @@ export async function isolatedMcpContext(module,file) {
   if(config.mode!=='isolated-adapter'||config.identity.module!==module)throw Error('isolated_identity_required');
   const base=endpoint(config.serviceUrl);
   const api=async(path,options={})=>{
-    if(!/^\/(sessions|projects|runs)\/[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/.test(path))throw Error('invalid_path');
+    if(!/^\/(sessions|projects|runs|artifacts)\/[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/.test(path)||path.startsWith('/artifacts/')&&options.method&&options.method!=='GET')throw Error('invalid_path');
     const response=await fetch(base+'/api/v1'+path,{...options,headers:{'content-type':'application/json',authorization:'Bearer '+config.credential},redirect:'error',signal:AbortSignal.timeout(10000)});
     const value=await response.json();if(!response.ok)throw Error(`${response.status} ${value.code||value.message}`);return value;
   };

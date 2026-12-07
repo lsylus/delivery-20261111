@@ -32,7 +32,14 @@ export function clientPlugin(module) {
           return {...identity,project_id:project.id,engineering_revision:head,result_id:result?.result_id||null,net:result?.net,model_ref:revision.model_ref,face_refs:map.faces.map(f=>f.face_ref)};
         }catch{if(alive)setNotice('当前工程上下文不可用，请刷新工作台。');throw Error('context_unavailable');}
       };
-      const detach=attachChat({window,iframe:frame.current,getCurrent,getDraft:()=>live.current.input?.draft||'',setDraft:value=>live.current.inputActions.setDraft(value)});
+      const detach=attachChat({window,iframe:frame.current,getCurrent,getDraft:()=>live.current.input?.draft||'',setDraft:value=>live.current.inputActions.setDraft(value),dispatchInstallation:async(text,current)=>{
+        const state=live.current,input=state.input||{},actions=state.inputActions;
+        if(!alive||state.sessionId!==current.session_id)return {ok:false,code:'session_unavailable'};
+        if((input.phase&&input.phase!=='plain')||input.draft?.trim()||input.attachmentIds?.length||input.occurrences?.length)return {ok:false,code:'chat_input_busy'};
+        actions.setDraft(text);actions.persistDraft?.();
+        if(typeof actions.submit==='function'){actions.submit();return {ok:true,dispatch:'submitted'};}
+        return {ok:true,dispatch:'draft'};
+      }});
       return()=>{alive=false;detach();};
     },[sessionId]);
     return <section style={{height:'100%',display:'flex',flexDirection:'column'}}>{onClose&&<button onClick={onClose}>关闭</button>}{notice&&<p role="status">{notice}</p>}{sessionId?<iframe key={sessionId} ref={frame} title={entry.name.zh} src={`/satellite-${module}/?session=${encodeURIComponent(sessionId)}`} style={{border:0,flex:1,width:'100%'}}/>:<p>请选择当前会话。</p>}</section>;

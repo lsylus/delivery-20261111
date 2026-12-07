@@ -1,0 +1,65 @@
+{
+  "name": "@lbk/dsh-satellite-thermal",
+  "version": "0.3.0-comsol.2",
+  "private": true,
+  "description": "卫星热设计工作台：历史工程、热拓扑、标准参数和本机 COMSOL 稳态求解",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "lib",
+    "public",
+    "mcp",
+    "cordis.patch.yml",
+    "install-profile.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "0.2.0-rc.2 || 0.2.2-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-settings-plugins",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "mcp": "node mcp/server.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.18.4",
+    "@modelcontextprotocol/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "@deepseek-ai/dsh-mcp-client": "0.2.0-rc.2"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-mcp-client": "0.2.0-rc.2 || 0.2.2-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    }
+  },
+  "bundledDependencies": [
+    "@deepseek-ai/schemastery",
+    "@modelcontextprotocol/sdk"
+  ]
+}

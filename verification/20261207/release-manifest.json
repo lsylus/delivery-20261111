@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-07",
+  "plugins": [
+    {
+      "name": "@lbk/dsh-satellite-thermal",
+      "version": "0.3.0-comsol.2",
+      "file": "lbk-dsh-satellite-thermal-0.3.0-comsol.2.tgz",
+      "sha256": "36acc7f6aebea058c9d0998e8bab9df55f355fde5fc14e8d3f883161101751bd",
+      "rebuilt_browser_assets_match": true,
+      "source_note": "Rebuilt browser assets match the installed package."
+    },
+    {
+      "name": "@satellite-drawings/blanket-plugin",
+      "version": "0.5.0-dsh.1",
+      "file": "satellite-drawings-blanket-plugin-0.5.0-dsh.1.tgz",
+      "sha256": "ffd0cac87f874fcdd9617c457c2873a4c71796f27cfa46e83230b5dbc7590f5b",
+      "rebuilt_browser_assets_match": false,
+      "source_note": "Shared ProjectHistory refactor from the later paint-history worktree changes blanket bundle bytes; frozen installed 0.5.0 package retained."
+    },
+    {
+      "name": "@satellite-drawings/paint-plugin",
+      "version": "0.2.0-dsh.1",
+      "file": "satellite-drawings-paint-plugin-0.2.0-dsh.1.tgz",
+      "sha256": "7b33427f1a4bf2c9a5b2a56aed442018da4b4e2886eadcaf8bbf5f13074749d2",
+      "rebuilt_browser_assets_match": true,
+      "source_note": "Rebuilt browser assets match the installed package."
+    }
+  ],
+  "asset_directory": "release-artifacts/20261207/",
+  "binary_distribution": "GitHub Release assets; generated files are ignored in Git"
+}

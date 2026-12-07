@@ -25,7 +25,9 @@ def test_motor_limit_preview_publishes_native_net_and_rejects_manufacturing(tmp_
     service.config.write_text(json.dumps(config));service.start()
     try:
         project=service.project('blanket')
-        path=ROOT/'docs/evidence/B13/r4-review/run-01/complete-motor.step'
+        import cadquery as cq
+        path=tmp_path/'complete-motor.step'
+        cq.Shape.importBrep(str(ROOT/'fixtures/real-derived/b13/motor.brep')).exportStep(str(path))
         asset=service.call('POST',f'/projects/{project}/assets',path.read_bytes(),who='blanket',expected=201,
                            headers={'Content-Type':'application/step','X-Filename':'motor.step'})[1]
         imported=service.wait(service.submit_import(project,asset,who='blanket'),'blanket')

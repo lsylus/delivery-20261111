@@ -1,20 +1,5 @@
 // Keep assembly identities internal; the UI only exposes selection counts.
-export function automaticInstallationFrame(face:any,faces:any[],instances:string[],excluded:string[],rotation=0,reverse=false){
- if(face?.signature.type!=='PLANE')throw Error('安装面必须是平面，请在三维视图重新选择');
- const dot=(a:number[],b:number[])=>a.reduce((s,v,i)=>s+v*b[i],0),origin=face.signature.centroid_mm;
- const normal=face.signature.normal,length=Math.hypot(...normal);
- if(!length)throw Error('安装面法向无效');
- const normalUnit=normal.map((v:number)=>v/length);
- const body=faces.filter(f=>instances.includes(f.instance_id)&&!excluded.includes(f.instance_id));
- let weight=0,side=0;
- for(const ref of body){const area=ref.signature.area_mm2||1;weight+=area;side+=area*dot(ref.signature.centroid_mm.map((v:number,i:number)=>v-origin[i]),normalUnit);}
- const direction=(weight&&side/weight<0?-1:1)*(reverse?-1:1),z=normalUnit.map((v:number)=>v*direction);
- const seed=Math.abs(z[0])<.9?[1,0,0]:[0,1,0],projection=dot(seed,z),raw=seed.map((v,i)=>v-projection*z[i]),scale=Math.hypot(...raw),x0=raw.map(v=>v/scale);
- const cross=(a:number[],b:number[])=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
- const y0=cross(z,x0),angle=rotation*Math.PI/180,x=x0.map((v,i)=>v*Math.cos(angle)+y0[i]*Math.sin(angle)),y=cross(z,x);
- return {origin,x_axis:x,y_axis:y,z_axis:z,units:'mm',handedness:'right'};
-}
-
+export {automaticInstallationFrame} from '../../../../packages/host-bridge/src/installation-frame.mjs';
 
 export type EquipmentScope={instanceIds:string[];moduleId:string;name:string;grouped:boolean};
 
